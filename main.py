@@ -14,6 +14,7 @@ or trailing whitespace, no trailing newline. This line is 100 characters.
 
 Usage:
     python3 main.py
+    python3 main.py --count        # print the line and its char count, no file written
     MAKEFUN_OUTPUT_DIR=/tmp/test-out python3 main.py
 """
 
@@ -36,7 +37,22 @@ def output_path() -> str:
     return os.path.join(out_dir, "entry.txt")
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
+    args = list(sys.argv[1:] if argv is None else argv)
+
+    # --count: report the line and its length without writing anything,
+    # so the 1-200 gate can be checked without touching the filesystem.
+    if "--count" in args:
+        unknown = [a for a in args if a != "--count"]
+        if unknown:
+            print(f"unknown argument(s): {' '.join(unknown)}", file=sys.stderr)
+            return 2
+        print(f"{len(LINE)} chars: {LINE}")
+        return 0
+    if args:
+        print(f"unknown argument(s): {' '.join(args)}", file=sys.stderr)
+        return 2
+
     text = LINE
 
     # Gate self-check before writing anything.
